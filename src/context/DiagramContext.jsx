@@ -173,6 +173,51 @@ export default function DiagramContextProvider({ children }) {
     });
   };
 
+  const deleteAllFields = (tid, addToHistory = true) => {
+    const table = tables.find((t) => t.id === tid);
+    if (!table) return;
+    if (table.fields.length === 0) return;
+
+    const fieldIds = new Set(table.fields.map((field) => field.id));
+    const removedRelationships = relationships.filter(
+      (rel) =>
+        (rel.startTableId === tid && fieldIds.has(rel.startFieldId)) ||
+        (rel.endTableId === tid && fieldIds.has(rel.endFieldId)),
+    );
+
+    if (addToHistory) {
+      setUndoStack((prev) => [
+        ...prev,
+        {
+          action: Action.EDIT,
+          element: ObjectType.TABLE,
+          component: "fields_clear",
+          tid,
+          data: {
+            fields: table.fields,
+            relationships: removedRelationships,
+          },
+          message: t("edit_table", {
+            tableName: table.name,
+            extra: "[delete all fields]",
+          }),
+        },
+      ]);
+      setRedoStack([]);
+    }
+
+    setRelationships((prev) =>
+      prev.filter(
+        (rel) =>
+          !(
+            (rel.startTableId === tid && fieldIds.has(rel.startFieldId)) ||
+            (rel.endTableId === tid && fieldIds.has(rel.endFieldId))
+          ),
+      ),
+    );
+    updateTable(tid, { fields: [] });
+  };
+
   const addRelationship = (data, addToHistory = true) => {
     if (addToHistory) {
       setRelationships((prev) => {
@@ -237,6 +282,7 @@ export default function DiagramContextProvider({ children }) {
         updateTable,
         updateField,
         deleteField,
+        deleteAllFields,
         deleteTable,
         relationships,
         setRelationships,

@@ -34,7 +34,8 @@ export default function Table({
   const [hoveredField, setHoveredField] = useState(null);
   const { database } = useDiagram();
   const { layout } = useLayout();
-  const { deleteTable, deleteField, updateTable } = useDiagram();
+  const { deleteTable, deleteField, deleteAllFields, updateTable } =
+    useDiagram();
   const { settings } = useSettings();
   const { t } = useTranslation();
   const {
@@ -171,8 +172,12 @@ export default function Table({
               <div className="px-3 overflow-hidden text-ellipsis whitespace-nowrap">
                 {tableData.name}
               </div>
-              <div className="hidden group-hover:block">
-                <div className="flex justify-end items-center mx-2 space-x-1.5">
+              <div className="block">
+                <div
+                  className="flex justify-end items-center mx-2 space-x-1.5"
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <Button
                     icon={tableData.locked ? <IconLock /> : <IconUnlock />}
                     size="small"
@@ -195,7 +200,11 @@ export default function Table({
                   <Popover
                     key={tableData.id}
                     content={
-                      <div className="popover-theme">
+                      <div
+                        className="popover-theme"
+                        onPointerDown={(e) => e.stopPropagation()}
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         <div className="mb-2">
                           <strong>{t("comment")}:</strong>{" "}
                           {tableData.comment === "" ? (
@@ -242,6 +251,15 @@ export default function Table({
                             </div>
                           )}
                         </div>
+                        <Button
+                          icon={<IconDeleteStroked />}
+                          disabled={layout.readOnly || tableData.fields.length === 0}
+                          block
+                          style={{ marginTop: "8px" }}
+                          onClick={() => deleteAllFields(tableData.id)}
+                        >
+                          {t("delete_all_fields")}
+                        </Button>
                         <Button
                           icon={<IconDeleteStroked />}
                           type="danger"
