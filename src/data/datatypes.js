@@ -115,6 +115,19 @@ const defaultTypesBase = {
     isSized: false,
     hasPrecision: false,
   },
+  MYPRIMETYPE: {
+    type: "MYPRIMETYPE",
+    color: intColor,
+    checkDefault: (field) => {
+      if (!intRegex.test(field.default)) return false;
+      const n = Number.parseInt(field.default, 10);
+      return n >= 1 && n % 2 === 1;
+    },
+    hasCheck: true,
+    isSized: false,
+    hasPrecision: false,
+    canIncrement: false,
+  },
   CHAR: {
     type: "CHAR",
     color: stringColor,

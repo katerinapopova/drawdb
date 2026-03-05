@@ -110,6 +110,13 @@ export default function Table({
     }
   };
 
+  const deleteAllFields = () => {
+    if (layout.readOnly) return;
+    tableData.fields.forEach((field) => {
+      deleteField(field, tableData.id);
+    });
+  };
+
   const openEditor = () => {
     if (!layout.sidebar) {
       setSelectedElement((prev) => ({
@@ -242,6 +249,16 @@ export default function Table({
                             </div>
                           )}
                         </div>
+                        <Button
+                          icon={<IconDeleteStroked />}
+                          type="danger"
+                          block
+                          style={{ marginTop: "8px" }}
+                          onClick={deleteAllFields}
+                          disabled={layout.readOnly || tableData.fields.length === 0}
+                        >
+                          Delete all fields
+                        </Button>
                         <Button
                           icon={<IconDeleteStroked />}
                           type="danger"
